@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pump Terminal — демо</title>
+<meta name="claude:search" content="Демо веб-терминала для анализа пампов и сквизов на криптофьючерсах в светлом стеклянном стиле. Рейтинг монет, взведённых на памп и дамп, скринер с ОИ, фандингом, долей лонгов толпы и китов, RSI и ликвидациями, и график монеты с панелью индикаторов, которые пересчитываются на любой момент по клику.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f5f5f7;--panel:rgba(255,255,255,.62);--panel2:rgba(255,255,255,.82);--edge:rgba(255,255,255,.8);--line:rgba(20,20,40,.08);--ink:#1d1d1f;--mute:#6e6e73;--rose:#0071e3;--accent:#0071e3;--up:#1a8f4c;--upb:#34c759;--dn:#d93025;--dnb:#ff3b30;--gold:#ff9f0a;--cyan:#30b0c7;--dusk:#7d6ef0;--shadow:0 1px 1px rgba(0,0,0,.03),0 8px 30px rgba(30,30,60,.08);--r:18px}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;font-feature-settings:"cv11","ss01","tnum";letter-spacing:-.005em;overflow-x:clip;min-height:100vh;
+  background:radial-gradient(900px 600px at 8% -10%,#dfe9ff 0,transparent 60%),radial-gradient(800px 520px at 100% 0,#ffe4ec 0,transparent 55%),radial-gradient(900px 700px at 60% 110%,#dff7ef 0,transparent 60%),var(--bg);background-attachment:fixed}
+h1,h2,h3{font-family:"Inter Tight",Inter,-apple-system,sans-serif;margin:0;line-height:1.08;font-weight:600;letter-spacing:-.02em}
+a{color:var(--accent)}
+button,input,select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+input{font-size:16px}
+button{cursor:pointer;font-weight:500;transition:background .15s,border-color .15s,transform .1s}
+button:hover{border-color:rgba(20,20,40,.18);background:#fff}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.primary:hover{background:#0077ed;border-color:#0077ed}
+:focus-visible{outline:3px solid rgba(0,113,227,.35);outline-offset:2px}
+.glass{background:var(--panel);border:1px solid var(--edge);border-radius:var(--r);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:12px 24px;background:rgba(255,255,255,.6);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+.brand{font-family:"Inter Tight",sans-serif;font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none;color:var(--ink);margin-right:auto}
+.brand b{color:var(--accent)}
+.top nav{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.top nav a{color:var(--mute);text-decoration:none;padding:8px 12px;border-radius:10px;font-weight:500}
+.top nav a:hover,.top nav a[aria-current]{color:var(--ink);background:rgba(255,255,255,.8)}
+.msg{display:none;padding:12px 14px;border-radius:12px;background:#fff1f0;border:1px solid #ffccc7;color:#a8071a}
+.ok{background:#effaf3;border-color:#b7ebc6;color:#135c32}
+.mute{color:var(--mute)}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.demo{background:#fff4e0;color:#8a5300;border:1px solid #ffd79a;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:500;font-size:12px;position:sticky;top:0;background:rgba(250,250,252,.92);cursor:pointer;user-select:none;z-index:1}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.wrap{max-width:1320px}
+.bar0{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-top:20px;padding-bottom:16px}
+.seg{display:inline-flex;padding:3px;gap:2px;border-radius:12px;background:rgba(118,118,128,.12)}
+.seg button{min-height:34px;border:0;background:transparent;border-radius:9px;padding:0 14px;font-size:14px;color:var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);font-weight:600}
+.bar0 .sp{margin-left:auto;color:var(--mute);font-size:13px}
+#msg{margin-bottom:14px}
+.split{height:8px;border-radius:99px;background:rgba(255,59,48,.85);overflow:hidden;display:flex}
+.split i{display:block;height:100%;background:var(--upb)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(118,118,128,.12);color:var(--ink);white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:50%}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="#screener"><b>Pump</b> Terminal</a>
+  <nav><span class="demo">Демо: выдуманные монеты</span><a id="nav-admin" hidden></a><a href="#" id="out" hidden></a></nav></header>
+<div class="wrap bar0">
+  <div class="seg" role="tablist"><button type="button" id="t-scr" aria-pressed="true">Рейтинг и скринер</button><button type="button" id="t-ch" aria-pressed="false">График</button></div>
+  <span class="sp" id="status"></span>
+</div>
+<div class="wrap"><div class="msg" id="msg" role="alert"></div></div>
+
+<style>
+#scr{display:flex;flex-direction:column;gap:20px;padding-bottom:40px}
+.rank{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px}
+.rk{padding:22px 22px 10px}
+.rk h2{font-size:24px}
+.rk header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 14px;margin-bottom:8px}
+.rk header span{font-size:13px}
+.rk ol{list-style:none;margin:0;padding:0}
+.rk li button{width:100%;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:2px 14px;align-items:center;text-align:left;padding:12px 4px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;min-height:64px}
+.rk li:first-child button{border-top:0}
+.rk li button:hover{background:rgba(255,255,255,.6)}
+.rk .ring{grid-row:1/3}
+.rk b{font-size:17px;font-weight:600}
+.rk .why{display:flex;flex-wrap:wrap;gap:4px;grid-column:2/4}
+.rk .num{font-size:13px;color:var(--mute);text-align:right}
+.rk .empty{padding:14px 4px;color:var(--mute)}
+.tbl{padding:18px 0 0;overflow:hidden}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 18px 14px}
+.chip{min-height:34px;border-radius:999px;font-size:13px;padding:0 12px}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+#search{max-width:220px;text-transform:uppercase;min-height:34px;border-radius:999px}
+.tablewrap{overflow:auto;max-height:calc(100vh - 210px)}
+#tbl td{font-size:14px}
+#tbl td:first-child button{min-height:30px;padding:0 6px;background:none;border:0;font-weight:600;-webkit-backdrop-filter:none;backdrop-filter:none}
+#tbl tbody tr:hover{background:rgba(255,255,255,.55)}
+.sc{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end;font-weight:600}
+.sc span{display:inline-block;width:46px;height:6px;border-radius:99px;background:rgba(118,118,128,.16);overflow:hidden}
+.sc span i{display:block;height:100%;border-radius:99px}
+th.asc::after{content:' ↑'}th.desc::after{content:' ↓'}
+</style>
+<section id="scr" class="wrap">
+  <div class="rank">
+    <article class="glass rk"><header><h2>Взведены на памп</h2><span class="mute">шорты загружены — топливо для сквиза</span></header><ol id="rk-pump"></ol></article>
+    <article class="glass rk"><header><h2>Взведены на дамп</h2><span class="mute">лонги загружены — топливо для выноса</span></header><ol id="rk-dump"></ol></article>
+  </div>
+  <div class="glass tbl">
+    <div class="filters" id="filters"></div>
+    <div class="tablewrap"><table id="tbl"><thead><tr>
+      <th data-k="symbol">Монета</th><th data-k="price">Цена</th><th data-k="p1h">1ч</th><th data-k="p24h">24ч</th>
+      <th data-k="oi1h">ОИ 1ч</th><th data-k="oi24h">ОИ 24ч</th><th data-k="funding">Фандинг</th>
+      <th data-k="crowd">Толпа в лонге</th><th data-k="whale">Киты в лонге</th><th data-k="rsi">RSI</th>
+      <th data-k="liqShort24h">Ликв. шортов 24ч</th><th data-k="liqLong24h">Ликв. лонгов 24ч</th>
+      <th data-k="pump">Памп</th><th data-k="dump">Дамп</th><th data-k="signal">Сигнал</th>
+    </tr></thead><tbody></tbody></table></div>
+  </div>
+  <p class="mute" id="scrnote" style="margin:0;font-size:13px"></p>
+</section>
+
+<style>
+#chart{display:none;flex-direction:column;gap:16px;padding-bottom:40px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px}
+#sym{width:170px;text-transform:uppercase;font-weight:600;border-radius:10px}
+#bars{border-radius:10px}
+.hero{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between;padding:4px 4px 0}
+.hero h1{font-size:clamp(30px,4vw,44px)}
+.hero .px{display:flex;align-items:baseline;gap:12px;margin-top:6px;font-variant-numeric:tabular-nums}
+.hero .px b{font-family:"Inter Tight",sans-serif;font-size:28px;font-weight:600;letter-spacing:-.02em}
+.when{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.when .pill{font-size:13px;padding:6px 12px;white-space:normal}
+.when .pin{background:rgba(0,113,227,.12);color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tile.score{grid-column:span 2}
+@media(max-width:1100px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.tiles{grid-template-columns:minmax(0,1fr)}.tile.score{grid-column:auto}}
+.tile{padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-height:138px}
+.tile h3{font-family:Inter,sans-serif;font-size:13px;font-weight:500;color:var(--mute);letter-spacing:0;display:flex;justify-content:space-between;gap:8px}
+.tile h3 em{font-style:normal;font-size:11px;color:#8e8e93}
+.tile .v{font-family:"Inter Tight",sans-serif;font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile .s{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tile .s b{font-weight:600}
+.tile.score{flex-direction:row;align-items:center;gap:14px}
+.tile.score .why{display:flex;flex-direction:column;gap:5px;font-size:14px;margin-top:6px}
+.tile.score h3{font-size:15px;color:var(--ink);font-weight:600}
+.tile.score .why span::before{content:'· ';color:var(--mute)}
+.legs{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.liq{display:grid;grid-template-columns:34px 1fr;gap:6px 10px;align-items:center;font-size:12px;color:var(--mute)}
+.track{position:relative;height:6px;border-radius:99px;background:linear-gradient(90deg,#ffd9d6,#f0f0f3 50%,#d4f3df)}
+.track i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25),0 0 0 3px var(--accent) inset}
+.meter{height:6px;border-radius:99px;background:rgba(118,118,128,.16);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.cv{position:relative;padding:6px 0 0;overflow:hidden}
+#cv{display:block;width:100%;height:min(80vh,780px);min-height:560px;touch-action:none;cursor:crosshair}
+#tip{position:absolute;pointer-events:none;background:rgba(255,255,255,.9);border:1px solid var(--edge);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:12px;padding:8px 11px;font-size:12px;font-variant-numeric:tabular-nums;display:none;min-width:190px}
+#tip b{font-size:13px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px 14px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;align-items:center}
+.tools button{min-height:34px;border-radius:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-left:auto}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+details.sig{padding:0}
+details.sig summary{cursor:pointer;padding:16px 20px;font-weight:600;list-style:none}
+details.sig summary::-webkit-details-marker{display:none}
+details.sig summary::after{content:' ›';color:var(--mute)}
+details.sig[open] summary::after{content:' ⌄'}
+.sigbody{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;padding:0 20px 20px}
+@media(max-width:800px){.sigbody{grid-template-columns:minmax(0,1fr)}}
+.thr{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.thr label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.thr input{min-height:36px;border-radius:10px}
+#sigs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;max-height:420px;overflow:auto}
+#sigs button{width:100%;text-align:left;display:grid;grid-template-columns:10px 1fr auto;gap:2px 10px;align-items:center;padding:10px 12px;border-radius:12px}
+#sigs i{width:9px;height:9px;border-radius:50%}
+#sigs small{grid-column:2/4;color:var(--mute);font-variant-numeric:tabular-nums}
+#sigs em{font-style:normal;color:var(--mute);font-size:12px}
+</style>
+<section id="chart" class="wrap">
+  <form class="glass ctrl" id="f">
+    <input id="sym" aria-label="Тикер" placeholder="AVAAIUSDT" autocomplete="off" spellcheck="false">
+    <div class="seg" id="iv"><button type="button" data-v="15">15м</button><button type="button" data-v="60" aria-pressed="true">1ч</button><button type="button" data-v="240">4ч</button><button type="button" data-v="D">1д</button></div>
+    <select id="bars" aria-label="Свечей"><option value="240">240 свечей</option><option value="480">480 свечей</option><option value="720" selected>720 свечей</option><option value="1000">1000 свечей</option></select>
+    <button class="primary" type="submit">Загрузить</button>
+  </form>
+  <div class="hero">
+    <div><h1 id="hsym">—</h1><div class="px"><b id="hpx">—</b><span id="hch"></span></div></div>
+    <div class="when" id="when"></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="glass cv">
+    <canvas id="cv" aria-label="График: цена, ОИ, ликвидации, толпа и киты, RSI, фандинг. Клик фиксирует момент."></canvas>
+    <div id="tip"></div>
+    <div class="tools"><button id="all" type="button">Весь период</button><button id="zin" type="button" aria-label="Приблизить">+</button><button id="zout" type="button" aria-label="Отдалить">−</button><span>Клик — показатели в этот момент · колесо — зум · перетаскивание — сдвиг</span><div class="legend" id="legend"></div></div>
+  </div>
+  <details class="glass sig" id="sigbox">
+    <summary id="sigsum">Сигналы на графике</summary>
+    <div class="sigbody">
+      <div class="thr">
+        <label>Цена за свечу, %<input id="tP" type="number" min="0.5" step="0.5" value="3"></label>
+        <label>ОИ за свечу, %<input id="tOI" type="number" min="0.5" step="0.5" value="2"></label>
+        <label>Окно боковика, свечей<input id="tW" type="number" min="6" step="1" value="24"></label>
+        <label>Ширина боковика до, %<input id="tR" type="number" min="1" step="1" value="10"></label>
+        <label>Рост ОИ в боковике от, %<input id="tG" type="number" min="1" step="1" value="5"></label>
+      </div>
+      <ul id="sigs"></ul>
+    </div>
+  </details>
+</section>
+<p class="wrap mute" style="font-size:12px;margin:0 auto 28px">Демо на выдуманных монетах. В рабочей версии: цена, ОИ, фандинг, толпа — Bybit (USDT-perp). Киты (позиции топ-трейдеров) и тейкеры — Binance Futures. Ликвидации и история — собственная база сервиса. Не финансовый совет.</p>
+
+<script>
+// Демо-режим: подменяет ответы сервера выдуманным рынком (16 монет DEMO*), всё считается в браузере.
+(() => {
+  const STEP = 3e5, N = 30 * 288, H = 36e5;
+  const SYMS = 'ABCDEFGHJKLMNPQR'.split('').map(c => 'DEMO' + c + 'USDT');
+  const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const NOW = Math.floor(Date.now() / STEP) * STEP;
+  const cache = {};
+
+  function series(sym) {
+    if (cache[sym]) return cache[sym];
+    const k = Math.max(0, SYMS.indexOf(sym)), kind = k % 4, r = rng(1000 + k);
+    const g = () => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    let price = 0.004 * (1 + k), oi = 2e8 / (1 + k);
+    const pts = new Array(N);
+    for (let i = 0; i < N; i++) {
+      const t = NOW - (N - 1 - i) * STEP, h = (N - 1 - i) / 12;
+      let d = 0, doi = 0, ph = 'rnd';
+      if (kind === 0) {
+        if (h > 22 * 24) { d = -0.00005; doi = 0.00002; }
+        else if (h > 20 * 24) { d = 0.0009; doi = 0.0004; ph = 'pump'; }
+        else if (h > 4.6 * 24) { d = 0.00001 * Math.sin(i / 40); doi = 0.00022; ph = 'range'; }
+        else if (h > 3.9 * 24) { d = 0.004; doi = -0.0025; ph = 'squeeze'; }
+        else { d = -0.0009; doi = -0.0002; ph = 'dump'; }
+      } else if (kind === 1) {
+        if (h > 72) d = 0.00002 * Math.sin(i / 90); else { d = 0.00001 * Math.sin(i / 30); doi = 0.0004; ph = 'range'; }
+      } else if (kind === 2) {
+        if (h > 3) { d = 0.00001 * Math.sin(i / 50); doi = 0.0002; ph = 'range'; } else { d = 0.004; doi = -0.003; ph = 'squeeze'; }
+      }
+      price = Math.max(price * (1 + d + g() * 0.002), 1e-7);
+      oi = Math.max(oi * (1 + doi + g() * 0.0005), 1e5);
+      const f = {range: -0.0003, squeeze: 0.0005, pump: 0.0002}[ph] ?? 0.0001;
+      const buy = Math.min(Math.max(({range: 0.40, squeeze: 0.45, dump: 0.56}[ph] ?? 0.5) + g() * 0.015, 0.05), 0.95);
+      const wh = Math.min(Math.max(({range: 0.58, squeeze: 0.52, dump: 0.42, pump: 0.55}[ph] ?? 0.5) + g() * 0.012, 0.05), 0.95);
+      const tk = Math.max(({squeeze: 1.45, pump: 1.25, dump: 0.72}[ph] ?? 1) * (1 + g() * 0.08), 0.1);
+      const v = oi * 0.01 * (1 + Math.abs(d) * 150) * (0.5 + r());
+      const ls = ph === 'squeeze' || ph === 'pump' ? oi * price * 0.003 * r() : 0;
+      const ll = ph === 'dump' ? oi * price * 0.002 * r() : 0;
+      pts[i] = {t, p: price, oi, f, buy, wh, tk, v, ls, ll};
+    }
+    return cache[sym] = pts;
+  }
+
+  function buckets(sym, ms) {
+    const out = new Map(), pts = series(sym);
+    let prev = pts[0].p;
+    for (const x of pts) {
+      const b = Math.floor(x.t / ms) * ms;
+      let o = out.get(b);
+      if (!o) { o = {t: b, o: prev, h: Math.max(prev, x.p), l: Math.min(prev, x.p), c: x.p, v: 0, oi: x.oi, buy: x.buy, wh: x.wh, tk: x.tk}; out.set(b, o); }
+      o.h = Math.max(o.h, x.p); o.l = Math.min(o.l, x.p); o.c = x.p; o.v += x.v; o.oi = x.oi; o.buy = x.buy; o.wh = x.wh; o.tk = x.tk;
+      prev = x.p;
+    }
+    return [...out.values()];
+  }
+
+  const IV = {'15m': 9e5, '5m': 3e5, '15': 9e5, '60': 36e5, '240': 144e5, D: 864e5, '15min': 9e5, '1h': 36e5, '4h': 144e5, '1d': 864e5};
+  function ticker(sym) {
+    const pts = series(sym), last = pts[N - 1], day = pts[N - 289];
+    return {symbol: sym, lastPrice: last.p, price24hPcnt: last.p / day.p - 1, openInterest: last.oi, openInterestValue: last.oi * last.p,
+      fundingRate: last.f, turnover24h: pts.slice(-288).reduce((s, x) => s + x.v * x.p, 0)};
+  }
+  function bybit(path, q) {
+    const sym = q.symbol || '';
+    if (path === '/v5/market/tickers') return {list: sym ? (SYMS.includes(sym) ? [ticker(sym)] : []) : SYMS.map(ticker)};
+    if (!SYMS.includes(sym)) return {list: []};
+    const limit = +q.limit || 200;
+    if (path === '/v5/market/funding/history')
+      return {list: series(sym).filter(x => x.t % 288e5 === 0).map(x => ({fundingRate: x.f, fundingRateTimestamp: x.t})).reverse().slice(0, limit)};
+    const bs = buckets(sym, IV[q.interval || q.intervalTime || q.period] || 36e5).reverse();
+    if (path === '/v5/market/kline') return {list: bs.slice(0, limit).map(b => [b.t, b.o, b.h, b.l, b.c, b.v, b.v * b.c])};
+    if (path === '/v5/market/open-interest') {
+      const s = +(q.cursor || 0);
+      return {list: bs.slice(s, s + limit).map(b => ({openInterest: b.oi, timestamp: b.t})), nextPageCursor: s + limit < bs.length ? String(s + limit) : ''};
+    }
+    if (path === '/v5/market/account-ratio') return {list: bs.slice(0, limit).map(b => ({buyRatio: b.buy, timestamp: b.t}))};
+    return {list: []};
+  }
+
+  const cl = v => Math.max(0, Math.min(1, v)), hv = v => v != null && isFinite(v);
+  const pc = (v, d) => (v > 0 ? '+' : '') + v.toFixed(d) + '%';
+  function scores(x) {
+    const P = [], Dd = [];
+    if (hv(x.funding)) { const fp = x.funding * 100; P.push([25, cl(-fp / 0.05), 'Шорты платят фандинг ' + pc(fp, 3)]); Dd.push([25, cl(fp / 0.05), 'Лонги платят фандинг ' + pc(fp, 3)]); }
+    if (hv(x.crowd)) {
+      P.push([20, cl((50 - x.crowd) / 15), 'Толпа в шортах: ' + (100 - x.crowd).toFixed(0) + '%']); Dd.push([20, cl((x.crowd - 50) / 15), 'Толпа в лонгах: ' + x.crowd.toFixed(0) + '%']);
+      if (hv(x.whale)) { P.push([20, cl((x.whale - x.crowd) / 15), 'Киты в лонге против толпы: ' + x.whale.toFixed(0) + '%']); Dd.push([20, cl((x.crowd - x.whale) / 15), 'Киты в шорте против толпы: ' + (100 - x.whale).toFixed(0) + '%']); }
+    }
+    if (hv(x.oi24h) && hv(x.range24)) {
+      P.push([25, cl(x.oi24h / 20) * cl((15 - x.range24) / 10), 'ОИ ' + pc(x.oi24h, 0) + ' в боковике ' + x.range24.toFixed(0) + '%']);
+      Dd.push([25, cl(x.oi24h / 20) * cl((x.p24h || 0) / 20), 'ОИ ' + pc(x.oi24h, 0) + ' на росте цены ' + pc(x.p24h || 0, 0)]);
+    }
+    if (hv(x.rsi)) { P.push([10, cl((50 - x.rsi) / 20), 'RSI ' + x.rsi.toFixed(0) + ' — перепродан']); Dd.push([10, cl((x.rsi - 60) / 20), 'RSI ' + x.rsi.toFixed(0) + ' — перегрет']); }
+    const sc = a => { const w = a.reduce((s, z) => s + z[0], 0); return w ? Math.round(a.reduce((s, z) => s + z[0] * z[1], 0) / w * 100) : null; };
+    const why = a => a.filter(z => z[1] >= 0.5).sort((p, q) => q[0] * q[1] - p[0] * p[1]).slice(0, 3).map(z => z[2]);
+    return {pump: sc(P), dump: sc(Dd), pumpWhy: why(P), dumpWhy: why(Dd)};
+  }
+  function rsi(c, n = 14) {
+    if (c.length <= n) return null;
+    let g = 0, l = 0;
+    for (let i = 1; i <= n; i++) { const d = c[i] - c[i - 1]; g += Math.max(d, 0); l += Math.max(-d, 0); }
+    g /= n; l /= n;
+    for (let i = n + 1; i < c.length; i++) { const d = c[i] - c[i - 1]; g = (g * (n - 1) + Math.max(d, 0)) / n; l = (l * (n - 1) + Math.max(-d, 0)) / n; }
+    return l === 0 ? 100 : 100 - 100 / (1 + g / l);
+  }
+  function screener() {
+    const rows = SYMS.map(sym => {
+      const pts = series(sym), cur = pts[N - 1], a1 = pts[N - 13], a4 = pts[N - 49], a24 = pts[N - 289];
+      const ch = (a, k) => (cur[k] / a[k] - 1) * 100;
+      const day = pts.slice(-289).map(x => x.p), h1 = pts.slice(-12), h24 = pts.slice(-288);
+      const r = {symbol: sym, price: cur.p, oiValue: cur.oi * cur.p, funding: cur.f, turnover: h24.reduce((s, x) => s + x.v * x.p, 0),
+        p1h: ch(a1, 'p'), p4h: ch(a4, 'p'), p24h: ch(a24, 'p'), oi1h: ch(a1, 'oi'), oi4h: ch(a4, 'oi'), oi24h: ch(a24, 'oi'),
+        range24: (Math.max(...day) / Math.min(...day) - 1) * 100,
+        liqShort1h: h1.reduce((s, x) => s + x.ls, 0), liqLong1h: h1.reduce((s, x) => s + x.ll, 0),
+        liqShort24h: h24.reduce((s, x) => s + x.ls, 0), liqLong24h: h24.reduce((s, x) => s + x.ll, 0)};
+      let s = '';
+      if (r.p1h >= 3 && r.oi1h <= -2) s = 'squeeze'; else if (r.p1h <= -3 && r.oi1h <= -2) s = 'flush';
+      else if (r.p4h >= 6 && r.oi4h <= -4) s = 'squeeze'; else if (r.p4h <= -6 && r.oi4h <= -4) s = 'flush';
+      else if (r.range24 <= 10 && r.oi24h >= 8) s = 'fuel';
+      else if (r.p1h >= 3 && r.oi1h >= 2) s = 'newlong'; else if (r.p1h <= -3 && r.oi1h >= 2) s = 'newshort';
+      r.signal = s;
+      const hourly = []; for (let j = N - 1 - 39 * 12; j < N; j += 12) hourly.push(pts[j].p);
+      r.rsi = rsi(hourly); r.crowd = cur.buy * 100; r.whale = cur.wh * 100;
+      return Object.assign(r, scores(r));
+    });
+    return {updated: NOW, rows};
+  }
+
+  function agg(sym, ms, since, fn) {
+    const out = new Map();
+    if (!SYMS.includes(sym)) return [];
+    for (const x of series(sym)) if (x.t >= since) { const b = Math.floor(x.t / ms) * ms; out.set(b, fn(out.get(b), x, b)); }
+    return [...out.values()];
+  }
+
+  const json = d => new Response(JSON.stringify(d), {status: 200, headers: {'Content-Type': 'application/json'}});
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (url, opts) => {
+    const u = new URL(String(url), 'https://demo.local/');
+    const q = Object.fromEntries(u.searchParams);
+    switch (u.pathname) {
+      case '/api/me': return json({email: 'demo', active: true, admin: false});
+      case '/api/logout': return json({ok: true});
+      case '/api/screener': return json(screener());
+      case '/api/bybit': { const p = q.p; delete q.p; return json({retCode: 0, result: bybit(p, q)}); }
+      case '/api/binance': {
+        const sym = q.symbol, lim = +q.limit || 30;
+        if (!SYMS.includes(sym)) return json({ok: true, data: []});
+        const bs = buckets(sym, IV[q.period] || 36e5).slice(-lim);
+        if (q.p === '/futures/data/topLongShortPositionRatio') return json({ok: true, data: bs.map(b => ({longAccount: b.wh, timestamp: b.t}))});
+        if (q.p === '/futures/data/takerlongshortRatio') return json({ok: true, data: bs.map(b => ({buySellRatio: b.tk, timestamp: b.t}))});
+        return json({ok: true, data: []});
+      }
+      case '/api/liq': return json(agg(q.symbol, +q.ms, +q.since, (o, x, b) => { o = o || [b, 0, 0]; o[1] += x.ls; o[2] += x.ll; return o; }).filter(o => o[1] || o[2]));
+      case '/api/oihist': return json(agg(q.symbol, +q.ms, +q.since, (o, x, b) => [b, x.oi]));
+      default: return realFetch(url, opts);
+    }
+  };
+})();
+
+</script>
+<script>
+{
+const MOCK = true;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const IV = {'15': {k: '15', oi: '15min', bn: '15m', ms: 9e5}, '60': {k: '60', oi: '1h', bn: '1h', ms: 36e5}, '240': {k: '240', oi: '4h', bn: '4h', ms: 144e5}, 'D': {k: 'D', oi: '1d', bn: '1d', ms: 864e5}};
+const SIG = {
+  fuel: {t: 'Копится топливо', c: '#30b0c7'}, squeeze: {t: 'Сквиз шортов', c: '#ff9f0a'}, flush: {t: 'Вынос лонгов', c: '#7d6ef0'},
+  newlong: {t: 'Новые лонги', c: '#34c759'}, newshort: {t: 'Новые шорты', c: '#ff3b30'}
+};
+const C = {ink: '#1d1d1f', mute: '#6e6e73', grid: 'rgba(20,20,40,.07)', up: '#34c759', dn: '#ff3b30', blue: '#0071e3', orange: '#ff9f0a', purple: '#7d6ef0', teal: '#30b0c7', violet: '#af52de', gray: '#8e8e93'};
+const fmtP = v => v == null || !isFinite(v) ? '—' : v >= 100 ? v.toFixed(2) : v >= 1 ? v.toFixed(4) : (+v.toPrecision(4)).toString();
+const fmtUsd = v => v == null || !isFinite(v) ? '—' : v >= 1e9 ? '$' + (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? '$' + (v / 1e3).toFixed(1) + 'K' : '$' + v.toFixed(0);
+const fmtN = v => !isFinite(v) ? '—' : v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : v.toFixed(0);
+const pct = (v, d = 1) => v == null || !isFinite(v) ? '—' : (v > 0 ? '+' : '') + v.toFixed(d) + '%';
+const cls = v => v == null || !isFinite(v) ? '' : v > 0 ? 'up' : v < 0 ? 'dn' : '';
+const has = v => v != null && isFinite(v);
+const p2 = n => String(n).padStart(2, '0');
+const tfmt = (t, day) => { const d = new Date(t); return p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + (day ? '' : ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes())); };
+const clamp = v => Math.max(0, Math.min(1, v));
+function err(m) { const e = $('#msg'); e.textContent = m; e.style.display = m ? 'block' : 'none'; }
+function setStatus(m) { $('#status').textContent = m; }
+
+// Оценка «взведённости» — та же формула, что на сервере
+function scores(x) {
+  const P = [], Dd = [];
+  if (has(x.funding)) { const fp = x.funding * 100; P.push([25, clamp(-fp / 0.05), 'Шорты платят фандинг ' + pct(fp, 3)]); Dd.push([25, clamp(fp / 0.05), 'Лонги платят фандинг ' + pct(fp, 3)]); }
+  if (has(x.crowd)) {
+    P.push([20, clamp((50 - x.crowd) / 15), 'Толпа в шортах: ' + (100 - x.crowd).toFixed(0) + '%']); Dd.push([20, clamp((x.crowd - 50) / 15), 'Толпа в лонгах: ' + x.crowd.toFixed(0) + '%']);
+    if (has(x.whale)) { P.push([20, clamp((x.whale - x.crowd) / 15), 'Киты в лонге против толпы: ' + x.whale.toFixed(0) + '%']); Dd.push([20, clamp((x.crowd - x.whale) / 15), 'Киты в шорте против толпы: ' + (100 - x.whale).toFixed(0) + '%']); }
+  }
+  if (has(x.oi24h) && has(x.range24)) {
+    P.push([25, clamp(x.oi24h / 20) * clamp((15 - x.range24) / 10), 'ОИ ' + pct(x.oi24h, 0) + ' в боковике ' + x.range24.toFixed(0) + '%']);
+    Dd.push([25, clamp(x.oi24h / 20) * clamp((x.p24h || 0) / 20), 'ОИ ' + pct(x.oi24h, 0) + ' на росте цены ' + pct(x.p24h || 0, 0)]);
+  }
+  if (has(x.rsi)) { P.push([10, clamp((50 - x.rsi) / 20), 'RSI ' + x.rsi.toFixed(0) + ' — перепродан']); Dd.push([10, clamp((x.rsi - 60) / 20), 'RSI ' + x.rsi.toFixed(0) + ' — перегрет']); }
+  const sc = a => { const w = a.reduce((s, z) => s + z[0], 0); return w ? Math.round(a.reduce((s, z) => s + z[0] * z[1], 0) / w * 100) : null; };
+  const why = a => a.filter(z => z[1] >= 0.5).sort((p, q) => q[0] * q[1] - p[0] * p[1]).slice(0, 3).map(z => z[2]);
+  return {pump: sc(P), dump: sc(Dd), pumpWhy: why(P), dumpWhy: why(Dd)};
+}
+
+// ---------- маленькие визуальные элементы ----------
+function ring(v, color, size = 52) {
+  const r = size / 2 - 5, c = 2 * Math.PI * r, val = has(v) ? v : 0;
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-label="${has(v) ? v : 'нет данных'} из 100">
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="rgba(118,118,128,.16)" stroke-width="5"/>
+    ${val > 0 ? `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c * val / 100} ${c}" transform="rotate(-90 ${size / 2} ${size / 2})"/>` : ''}
+    <text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-family="Inter Tight,Inter,sans-serif" font-weight="700" font-size="${size * 0.32}" fill="#1d1d1f">${has(v) ? v : '—'}</text></svg>`;
+}
+function spark(vals, color) {
+  const v = vals.filter(has); if (v.length < 2) return '';
+  const mn = Math.min(...v), mx = Math.max(...v), W = 200, H = 34;
+  const pts = vals.map((x, i) => has(x) ? `${(i / (vals.length - 1) * W).toFixed(1)},${(H - 3 - (x - mn) / (mx - mn || 1) * (H - 6)).toFixed(1)}` : null).filter(Boolean).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:34px"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+}
+function gauge(v) {
+  const W = 150, H = 84, cx = 75, cy = 76, r = 62;
+  const pt = a => [cx + r * Math.cos(Math.PI * (1 - a)), cy - r * Math.sin(Math.PI * (1 - a))];
+  const arc = (a0, a1, col) => { const [x0, y0] = pt(a0), [x1, y1] = pt(a1); return `<path d="M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round"/>`; };
+  let needle = '';
+  if (has(v)) { const [x, y] = pt(clamp(v / 100)); needle = `<circle cx="${x}" cy="${y}" r="7.5" fill="#fff" stroke="#1d1d1f" stroke-width="3"/>`; }
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:150px;height:84px;align-self:center">${arc(0.01, 0.29, '#9be7b4')}${arc(0.31, 0.69, '#e5e5ea')}${arc(0.71, 0.99, '#ffb3ad')}${needle}
+    <text x="${cx}" y="${cy - 14}" text-anchor="middle" font-family="Inter Tight,Inter,sans-serif" font-weight="700" font-size="24" fill="#1d1d1f">${has(v) ? v.toFixed(0) : '—'}</text></svg>`;
+}
+const split = l => has(l) ? `<div class="split"><i style="width:${clamp(l / 100) * 100}%"></i></div><div class="legs"><span class="up">Лонг ${l.toFixed(0)}%</span><span class="dn">Шорт ${(100 - l).toFixed(0)}%</span></div>` : '<div class="s">нет данных</div>';
+
+fetch('/api/me').then(r => r.json()).then(u => { $('#nav-admin').hidden = !u.admin; }).catch(() => {});
+$('#out').addEventListener('click', async e => { e.preventDefault(); await fetch('/api/logout', {method: 'POST', headers: {'X-Requested-With': 'fetch'}}); location.href = '/'; });
+
+async function get(url) {
+  const r = await fetch(url);
+  if (r.status === 401) { location.href = '/login'; throw new Error('нужен вход'); }
+  if (r.status === 402) { location.href = '/account'; throw new Error('подписка не активна'); }
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || 'Ошибка сервера');
+  return j;
+}
+async function api(p, params) {
+  const j = await get('/api/bybit?' + new URLSearchParams({p, ...params}));
+  if (j.retCode !== 0) throw new Error(j.retMsg || 'Ошибка Bybit');
+  return j.result;
+}
+async function bn(p, params) {
+  try { const j = await get('/api/binance?' + new URLSearchParams({p, ...params})); return j.ok && Array.isArray(j.data) ? j.data : []; } catch (e) { return []; }
+}
+
+// ---------- вкладки ----------
+function tab(name) {
+  $('#scr').style.display = name === 'scr' ? 'flex' : 'none';
+  $('#chart').style.display = name === 'ch' ? 'flex' : 'none';
+  $('#t-scr').setAttribute('aria-pressed', name === 'scr');
+  $('#t-ch').setAttribute('aria-pressed', name === 'ch');
+  history.replaceState(null, '', name === 'ch' ? '#chart' : '#screener');
+  if (name === 'ch') requestAnimationFrame(draw);
+}
+$('#t-scr').addEventListener('click', () => tab('scr'));
+$('#t-ch').addEventListener('click', () => { tab('ch'); if (!D) load(); });
+function openChart(sym) { $('#sym').value = sym; tab('ch'); load(); scrollTo({top: 0, behavior: 'smooth'}); }
+
+// ---------- рейтинг и скринер ----------
+let S = null, sortK = 'pump', sortDir = -1, filt = '';
+$('#filters').innerHTML = `<input id="search" type="search" placeholder="Поиск" aria-label="Поиск монеты"><button type="button" class="chip" data-f="" aria-pressed="true">Все</button>` +
+  Object.entries(SIG).map(([k, s]) => `<button type="button" class="chip" data-f="${k}" aria-pressed="false"><i style="background:${s.c}"></i>${s.t}</button>`).join('');
+$('#filters').addEventListener('click', e => {
+  const b = e.target.closest('[data-f]'); if (!b) return;
+  filt = b.dataset.f;
+  for (const c of document.querySelectorAll('.chip')) c.setAttribute('aria-pressed', c === b);
+  renderScr();
+});
+$('#search').addEventListener('input', renderScr);
+document.querySelector('#tbl thead').addEventListener('click', e => {
+  const th = e.target.closest('th[data-k]'); if (!th) return;
+  const k = th.dataset.k; sortDir = sortK === k ? -sortDir : (k === 'symbol' ? 1 : -1); sortK = k; renderScr();
+});
+async function loadScr() {
+  try {
+    S = await get('/api/screener');
+    renderRank(); renderScr();
+    if (!D) setStatus(S.updated ? 'Данные на ' + new Date(S.updated).toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'}) : '');
+  } catch (e) { err(e.message); }
+}
+function renderRank() {
+  for (const [id, key, why, color] of [['#rk-pump', 'pump', 'pumpWhy', C.up], ['#rk-dump', 'dump', 'dumpWhy', C.dn]]) {
+    const top = S.rows.filter(r => has(r[key])).sort((a, b) => b[key] - a[key]).slice(0, 6);
+    $(id).innerHTML = top.length ? top.map(r => `<li><button type="button" data-s="${esc(r.symbol)}">${ring(r[key], color)}
+      <b>${esc(r.symbol.replace(/USDT$/, ''))}</b><span class="num">${fmtP(r.price)} · <span class="${cls(r.p24h)}">${pct(r.p24h)}</span></span>
+      <span class="why">${(r[why] || []).map(w => `<span class="pill">${esc(w)}</span>`).join('') || '<span class="pill">слабые признаки</span>'}</span></button></li>`).join('')
+      : '<li class="empty">Рейтинг появится, когда накопятся данные: через 1–2 часа после запуска.</li>';
+  }
+}
+function scoreCell(v, color) { return has(v) ? `<span class="sc">${v}<span><i style="width:${v}%;background:${color}"></i></span></span>` : '—'; }
+function renderScr() {
+  if (!S) return;
+  for (const th of document.querySelectorAll('#tbl th')) th.className = th.dataset.k === sortK ? (sortDir > 0 ? 'asc' : 'desc') : '';
+  const tb = document.querySelector('#tbl tbody');
+  if (!S.rows.length) { tb.innerHTML = '<tr><td colspan="15" class="mute">История ещё собирается: первые данные — через 5 минут после запуска, изменения за 24 часа — через сутки.</td></tr>'; return; }
+  const q = $('#search').value.trim().toUpperCase();
+  const rows = S.rows.filter(r => (!filt || r.signal === filt) && (!q || r.symbol.includes(q))).sort((a, b) => {
+    const x = a[sortK], y = b[sortK];
+    if (x == null || x === '') return 1; if (y == null || y === '') return -1;
+    return (typeof x === 'string' ? x.localeCompare(y) : x - y) * sortDir;
+  }).slice(0, 500);
+  tb.innerHTML = rows.map(r => {
+    const s = SIG[r.signal];
+    return `<tr><td><button type="button" data-s="${esc(r.symbol)}">${esc(r.symbol.replace(/USDT$/, ''))}</button></td><td>${fmtP(r.price)}</td>
+      <td class="${cls(r.p1h)}">${pct(r.p1h)}</td><td class="${cls(r.p24h)}">${pct(r.p24h)}</td>
+      <td class="${cls(r.oi1h)}">${pct(r.oi1h)}</td><td class="${cls(r.oi24h)}">${pct(r.oi24h)}</td>
+      <td class="${r.funding > 0 ? 'dn' : r.funding < 0 ? 'up' : ''}">${has(r.funding) ? pct(r.funding * 100, 4) : '—'}</td>
+      <td>${has(r.crowd) ? r.crowd.toFixed(0) + '%' : '—'}</td><td>${has(r.whale) ? r.whale.toFixed(0) + '%' : '—'}</td>
+      <td class="${r.rsi >= 70 ? 'dn' : r.rsi <= 30 ? 'up' : ''}">${has(r.rsi) ? r.rsi.toFixed(0) : '—'}</td>
+      <td>${fmtUsd(r.liqShort24h)}</td><td>${fmtUsd(r.liqLong24h)}</td>
+      <td>${scoreCell(r.pump, C.up)}</td><td>${scoreCell(r.dump, C.dn)}</td>
+      <td>${s ? `<span class="pill"><i style="background:${s.c}"></i>${s.t}</span>` : ''}</td></tr>`;
+  }).join('') || '<tr><td colspan="15" class="mute">Нет монет с таким сигналом прямо сейчас.</td></tr>';
+  $('#scrnote').textContent = 'Монет: ' + S.rows.length + '. Клик по монете — график с индикаторами. Обновление раз в минуту.';
+}
+document.addEventListener('click', e => { const b = e.target.closest('#scr [data-s]'); if (b) openChart(b.dataset.s); });
+
+// ---------- график ----------
+let D = null, view = {a: 0, b: 0}, hover = -1, pin = -1, sigs = [], ivKey = '60';
+$('#legend').innerHTML = [['Сквиз шортов', C.orange], ['Вынос лонгов', C.purple], ['Копится топливо', C.teal], ['Толпа', C.gray], ['Киты', C.blue]]
+  .map(([t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('');
+$('#iv').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  ivKey = b.dataset.v;
+  for (const x of document.querySelectorAll('#iv button')) x.setAttribute('aria-pressed', x === b);
+  load();
+});
+
+function rsiArr(c, n = 14) {
+  const out = new Array(c.length).fill(null);
+  if (c.length <= n) return out;
+  let g = 0, l = 0;
+  for (let i = 1; i <= n; i++) { const d = c[i] - c[i - 1]; g += Math.max(d, 0); l += Math.max(-d, 0); }
+  g /= n; l /= n; out[n] = l === 0 ? 100 : 100 - 100 / (1 + g / l);
+  for (let i = n + 1; i < c.length; i++) { const d = c[i] - c[i - 1]; g = (g * (n - 1) + Math.max(d, 0)) / n; l = (l * (n - 1) + Math.max(-d, 0)) / n; out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
+  return out;
+}
+
+async function load() {
+  const sym = $('#sym').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!sym) return;
+  $('#sym').value = sym;
+  const iv = IV[ivKey], n = +$('#bars').value;
+  setStatus('Загружаю ' + sym + '…'); err('');
+  try {
+    const [k, tk, fr, ls, wh, tkr] = await Promise.all([
+      api('/v5/market/kline', {category: 'linear', symbol: sym, interval: iv.k, limit: Math.min(n, 1000)}),
+      api('/v5/market/tickers', {category: 'linear', symbol: sym}),
+      api('/v5/market/funding/history', {category: 'linear', symbol: sym, limit: 200}).catch(() => ({list: []})),
+      api('/v5/market/account-ratio', {category: 'linear', symbol: sym, period: iv.oi, limit: 500}).catch(() => ({list: []})),
+      bn('/futures/data/topLongShortPositionRatio', {symbol: sym, period: iv.bn, limit: 500}),
+      bn('/futures/data/takerlongshortRatio', {symbol: sym, period: iv.bn, limit: 500})
+    ]);
+    if (!k.list || !k.list.length) throw new Error('Нет данных по ' + sym + '. Тикер на Bybit пишется слитно, например AVAAIUSDT.');
+    const oldest = +k.list[k.list.length - 1][0];
+    const oiMap = new Map();
+    let cursor = '', pages = 0;
+    do {
+      const q = {category: 'linear', symbol: sym, intervalTime: iv.oi, limit: 200};
+      if (cursor) q.cursor = cursor;
+      const r = await api('/v5/market/open-interest', q);
+      const list = r.list || [];
+      for (const x of list) oiMap.set(+x.timestamp, +x.openInterest);
+      cursor = r.nextPageCursor || ''; pages++;
+      if (!list.length || +list[list.length - 1].timestamp <= oldest) break;
+    } while (cursor && pages < 12);
+    const [own, liq] = await Promise.all([
+      get('/api/oihist?' + new URLSearchParams({symbol: sym, ms: iv.ms, since: oldest})).catch(() => []),
+      get('/api/liq?' + new URLSearchParams({symbol: sym, ms: iv.ms, since: oldest})).catch(() => [])
+    ]);
+    for (const [t, v] of own) if (!oiMap.has(t)) oiMap.set(t, v);
+    build(sym, iv, k.list, oiMap, fr.list || [], ls.list || [], (tk.list || [])[0] || {}, liq, wh, tkr);
+    setStatus(sym + ' · обновлено в ' + new Date().toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'}));
+    try { localStorage.setItem('pump-demo2', JSON.stringify({sym, iv: ivKey, bars: n})); } catch (e) {}
+  } catch (e) { err(e.message); setStatus(''); }
+}
+
+function build(sym, iv, kl, oiMap, fr, ls, tk, liq, wh, tkr) {
+  const rows = kl.map(r => ({t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[6]})).reverse();
+  const at = t => Math.floor(t / iv.ms) * iv.ms;
+  const lsMap = new Map(ls.map(x => [at(+x.timestamp), +x.buyRatio]));
+  const whMap = new Map(wh.map(x => [at(+x.timestamp), +x.longAccount]));
+  const tkMap = new Map(tkr.map(x => [at(+x.timestamp), +x.buySellRatio]));
+  const lqMap = new Map(liq.map(x => [x[0], x]));
+  let pls = null, pwh = null, ptk = null;
+  for (const r of rows) {
+    r.oi = oiMap.has(r.t) ? oiMap.get(r.t) : null;
+    if (lsMap.has(r.t)) pls = lsMap.get(r.t); r.ls = pls;
+    if (whMap.has(r.t)) pwh = whMap.get(r.t); r.wh = pwh;
+    if (tkMap.has(r.t)) ptk = tkMap.get(r.t); r.tk = ptk;
+    const q = lqMap.get(r.t); r.lqS = q ? q[1] : 0; r.lqL = q ? q[2] : 0;
+    r.f = null; r.fuel = false;
+  }
+  for (const x of fr) {
+    const t = +x.fundingRateTimestamp;
+    let lo = 0, hi = rows.length - 1, ans = -1;
+    while (lo <= hi) { const m = (lo + hi) >> 1; if (rows[m].t <= t) { ans = m; lo = m + 1; } else hi = m - 1; }
+    if (ans >= 0 && t < rows[ans].t + iv.ms) rows[ans].f = +x.fundingRate;
+  }
+  D = {sym, iv, rows, tk, hasLiq: liq.length > 0, hasWh: wh.length > 0, hasTk: tkr.length > 0, rsi: rsiArr(rows.map(r => r.c))};
+  view = {a: Math.max(0, rows.length - 360), b: rows.length}; hover = -1; pin = -1;
+  detect(); renderSigs(); renderTiles(); draw();
+}
+
+function metricsAt(i) {
+  const R = D.rows, r = R[i], ms = D.iv.ms, b1 = Math.max(1, Math.round(36e5 / ms)), b24 = Math.max(1, Math.round(864e5 / ms));
+  const r1 = ms <= 36e5 && i - b1 >= 0 ? R[i - b1] : null, r24 = i - b24 >= 0 ? R[i - b24] : null;
+  const oiCh = a => a && a.oi && r.oi ? (r.oi / a.oi - 1) * 100 : null;
+  let f = null; for (let j = i; j >= 0 && j > i - 400; j--) if (R[j].f != null) { f = R[j].f; break; }
+  const sum = n => { let s = 0, l = 0; for (let j = Math.max(0, i - n + 1); j <= i; j++) { s += R[j].lqS; l += R[j].lqL; } return [s, l]; };
+  let av = 0, cnt = 0; for (let j = Math.max(0, i - 24); j < i; j++) { av += R[j].v; cnt++; }
+  let mx = -Infinity, mn = Infinity; for (let j = Math.max(0, i - b24 + 1); j <= i; j++) { mx = Math.max(mx, R[j].h); mn = Math.min(mn, R[j].l); }
+  const last = i === R.length - 1, tk = D.tk;
+  const price = last && +tk.lastPrice ? +tk.lastPrice : r.c;
+  const m = {
+    t: r.t, last, price, p24h: r24 ? (r.c / r24.c - 1) * 100 : null,
+    oiValue: last && +tk.openInterestValue ? +tk.openInterestValue : (r.oi != null ? r.oi * r.c : null),
+    oi1h: oiCh(r1), oi24h: oiCh(r24), crowd: r.ls != null ? r.ls * 100 : null, whale: r.wh != null ? r.wh * 100 : null,
+    rsi: D.rsi[i], funding: last && tk.fundingRate != null && tk.fundingRate !== '' ? +tk.fundingRate : f, taker: r.tk,
+    liq1: sum(b1), liq24: sum(b24), volX: cnt && av ? r.v / (av / cnt) : null,
+    range24: mn > 0 ? (mx / mn - 1) * 100 : null, posr: (r.c - mn) / (mx - mn || 1)
+  };
+  m.oiSpark = R.slice(Math.max(0, i - 47), i + 1).map(x => x.oi);
+  m.fSpark = R.slice(Math.max(0, i - 200), i + 1).map(x => x.f).filter(v => v != null).slice(-20);
+  return Object.assign(m, scores(m));
+}
+
+function renderTiles() {
+  if (!D) return;
+  const idx = pin >= 0 ? pin : D.rows.length - 1, m = metricsAt(idx), day = D.iv.k === 'D';
+  $('#hsym').textContent = D.sym.replace(/USDT$/, '') + ' / USDT';
+  $('#hpx').textContent = fmtP(m.price);
+  $('#hch').className = cls(m.p24h); $('#hch').textContent = pct(m.p24h, 2) + ' за 24ч';
+  $('#when').innerHTML = pin >= 0
+    ? `<span class="pill pin">Показатели на ${tfmt(m.t, day)}</span><button type="button" id="unpin">Вернуться к текущим</button>`
+    : `<span class="pill"><i style="background:${C.up}"></i>Сейчас · кликни по графику, чтобы посмотреть любой момент</span>`;
+  const unp = $('#unpin'); if (unp) unp.addEventListener('click', () => { pin = -1; renderTiles(); draw(); });
+  const rsiLbl = !has(m.rsi) ? '' : m.rsi >= 70 ? 'перегрет — риск отката' : m.rsi <= 30 ? 'перепродан — риск отскока' : 'нейтральная зона';
+  const fLbl = !has(m.funding) ? '' : m.funding > 0 ? 'платят лонги — их больше' : m.funding < 0 ? 'платят шорты — их больше' : 'баланс';
+  const tkShare = has(m.taker) ? m.taker / (1 + m.taker) * 100 : null;
+  const whVs = has(m.whale) && has(m.crowd) && Math.abs(m.whale - m.crowd) >= 8 ? (m.whale > m.crowd ? 'киты лонгуют против толпы' : 'киты шортят против толпы') : 'в одну сторону с толпой';
+  const lmx = Math.max(1, m.liq24[0], m.liq24[1]);
+  const lbar = (v, c) => `<div class="meter"><i style="width:${v / lmx * 100}%;background:${c}"></i></div>`;
+  const posTxt = m.posr >= 0.8 ? 'у верхней границы' : m.posr <= 0.2 ? 'у нижней границы' : 'в середине';
+  const tiles = [
+    `<div class="glass tile score">${ring(m.pump, C.up, 84)}<div><h3>Взведённость на памп</h3><div class="why">${(m.pumpWhy.length ? m.pumpWhy : ['сильных признаков нет']).map(w => `<span>${esc(w)}</span>`).join('')}</div></div></div>`,
+    `<div class="glass tile score">${ring(m.dump, C.dn, 84)}<div><h3>Взведённость на дамп</h3><div class="why">${(m.dumpWhy.length ? m.dumpWhy : ['сильных признаков нет']).map(w => `<span>${esc(w)}</span>`).join('')}</div></div></div>`,
+    `<div class="glass tile"><h3>Открытый интерес<em>Bybit</em></h3><div class="v">${fmtUsd(m.oiValue)}</div><div class="s">1ч <b class="${cls(m.oi1h)}">${pct(m.oi1h)}</b> · 24ч <b class="${cls(m.oi24h)}">${pct(m.oi24h)}</b></div>${spark(m.oiSpark, C.blue)}</div>`,
+    `<div class="glass tile"><h3>Толпа<em>аккаунты Bybit</em></h3><div class="v">${has(m.crowd) ? m.crowd.toFixed(0) + '% в лонге' : '—'}</div>${split(m.crowd)}</div>`,
+    `<div class="glass tile"><h3>Киты<em>топ-трейдеры Binance</em></h3><div class="v">${has(m.whale) ? m.whale.toFixed(0) + '% в лонге' : '—'}</div>${D.hasWh ? split(m.whale) + `<div class="s">${whVs}</div>` : '<div class="s">монеты нет на Binance</div>'}</div>`,
+    `<div class="glass tile"><h3>RSI 14<em>${{15: '15м', 60: '1ч', 240: '4ч', D: '1д'}[D.iv.k]}</em></h3>${gauge(m.rsi)}<div class="s" style="text-align:center">${rsiLbl}</div></div>`,
+    `<div class="glass tile"><h3>Фандинг<em>за 8ч</em></h3><div class="v ${m.funding > 0 ? 'dn' : m.funding < 0 ? 'up' : ''}">${has(m.funding) ? pct(m.funding * 100, 4) : '—'}</div><div class="s">${fLbl}</div>${spark(m.fSpark, m.funding >= 0 ? C.dn : C.teal)}</div>`,
+    `<div class="glass tile"><h3>Тейкеры<em>Binance</em></h3><div class="v">${has(m.taker) ? m.taker.toFixed(2) : '—'}</div>${D.hasTk && has(tkShare) ? `<div class="split"><i style="width:${tkShare}%"></i></div><div class="legs"><span class="up">Покупки ${tkShare.toFixed(0)}%</span><span class="dn">Продажи ${(100 - tkShare).toFixed(0)}%</span></div>` : '<div class="s">монеты нет на Binance</div>'}</div>`,
+    `<div class="glass tile"><h3>Ликвидации<em>${D.hasLiq ? 'база сервиса' : 'копятся'}</em></h3><div class="liq"><span>1ч</span><span>Ш <b>${fmtUsd(m.liq1[0])}</b> · Л <b>${fmtUsd(m.liq1[1])}</b></span><span>24ч</span><span>Ш <b>${fmtUsd(m.liq24[0])}</b> · Л <b>${fmtUsd(m.liq24[1])}</b></span><span class="mute">шорты</span>${lbar(m.liq24[0], C.orange)}<span class="mute">лонги</span>${lbar(m.liq24[1], C.purple)}</div></div>`,
+    `<div class="glass tile"><h3>Цена и объём<em>24ч</em></h3><div class="v">${has(m.range24) ? m.range24.toFixed(1) + '%' : '—'} <span class="s">диапазон</span></div><div class="track"><i style="left:${clamp(m.posr) * 100}%"></i></div><div class="s">цена ${posTxt} · объём свечи <b class="${m.volX >= 2 ? 'dn' : ''}">${has(m.volX) ? '×' + m.volX.toFixed(1) : '—'}</b> к среднему</div></div>`
+  ];
+  $('#tiles').innerHTML = tiles.join('');
+}
+
+function thr() { const v = id => Math.max(0, +$(id).value || 0); return {p: v('#tP'), oi: v('#tOI'), w: Math.max(6, Math.round(v('#tW'))), rng: v('#tR'), g: v('#tG')}; }
+function detect() {
+  const T = thr(), R = D.rows; sigs = [];
+  for (const r of R) r.fuel = false;
+  for (let i = 1; i < R.length; i++) {
+    const a = R[i - 1], b = R[i];
+    if (a.oi && b.oi) {
+      const dp = (b.c / a.c - 1) * 100, doi = (b.oi / a.oi - 1) * 100;
+      let s = null;
+      if (dp >= T.p && doi <= -T.oi) s = 'squeeze'; else if (dp <= -T.p && doi <= -T.oi) s = 'flush';
+      else if (dp >= T.p && doi >= T.oi) s = 'newlong'; else if (dp <= -T.p && doi >= T.oi) s = 'newshort';
+      if (s) sigs.push({i, s, dp, doi});
+    }
+    if (i >= T.w) {
+      let mx = -Infinity, mn = Infinity;
+      for (let j = i - T.w + 1; j <= i; j++) { if (R[j].h > mx) mx = R[j].h; if (R[j].l < mn) mn = R[j].l; }
+      const o0 = R[i - T.w + 1].oi, o1 = b.oi;
+      const ok = mn > 0 && (mx / mn - 1) * 100 <= T.rng && o0 && o1 && (o1 / o0 - 1) * 100 >= T.g;
+      b.fuel = !!ok;
+      if (ok && !a.fuel) sigs.push({i, s: 'fuel', dp: (mx / mn - 1) * 100, doi: (o1 / o0 - 1) * 100});
+    }
+  }
+}
+function renderSigs() {
+  const day = D.iv.k === 'D';
+  $('#sigsum').textContent = 'Сигналы на графике · ' + sigs.length;
+  if (!sigs.length) { $('#sigs').innerHTML = '<li class="mute">Сигналов нет. Ослабь пороги слева.</li>'; return; }
+  $('#sigs').innerHTML = sigs.slice().reverse().slice(0, 120).map(x => {
+    const r = D.rows[x.i], s = SIG[x.s];
+    const det = x.s === 'fuel' ? `Диапазон ${x.dp.toFixed(1)}% · ОИ ${pct(x.doi)}` : `Цена ${pct(x.dp)} · ОИ ${pct(x.doi)}`;
+    return `<li><button type="button" data-i="${x.i}"><i style="background:${s.c}"></i>${s.t}<em>${tfmt(r.t, day)}</em><small>${det}</small></button></li>`;
+  }).join('');
+}
+$('#sigs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]'); if (!b || !D) return;
+  const i = +b.dataset.i, span = Math.min(D.rows.length, 160);
+  view.a = Math.max(0, Math.min(D.rows.length - span, i - Math.round(span / 2))); view.b = view.a + span;
+  pin = i; renderTiles(); draw(); $('#tiles').scrollIntoView({behavior: 'smooth', block: 'start'});
+});
+
+const cv = $('#cv'), AX = 78, BOT = 24, GAP = 14, PAD = 14;
+function panes(H) {
+  const usable = H - BOT - GAP * 5 - 8;
+  let y = 8;
+  return [0.34, 0.14, 0.13, 0.13, 0.13, 0.13].map(f => { const p = {y, h: usable * f}; y += p.h + GAP; return p; });
+}
+function line(g, a, b, val, X, Y, color, w = 1.8) {
+  g.strokeStyle = color; g.lineWidth = w; g.lineJoin = 'round'; g.beginPath();
+  let pen = false;
+  for (let i = a; i < b; i++) { const v = val(i); if (v == null) { pen = false; continue; } if (pen) g.lineTo(X(i), Y(v)); else { g.moveTo(X(i), Y(v)); pen = true; } }
+  g.stroke(); g.lineWidth = 1;
+}
+function draw() {
+  if ($('#chart').style.display !== 'flex') return;
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  if (!D) return;
+  const R = D.rows, a = view.a, b = view.b, n = b - a, pw = W - AX - PAD, bw = pw / n;
+  const X = i => PAD + (i - a + 0.5) * bw, P = panes(H), vis = R.slice(a, b);
+  g.textBaseline = 'middle';
+  const F = (w, s) => g.font = `${w} ${s}px Inter, -apple-system, system-ui, sans-serif`;
+  const frame = (p, title, lo, hi, fmt, ticks = 3) => {
+    const Y = v => p.y + 6 + (1 - (v - lo) / (hi - lo || 1)) * (p.h - 12);
+    g.strokeStyle = C.grid; g.lineWidth = 1; F(400, 11); g.fillStyle = C.mute;
+    for (let k = 0; k <= ticks; k++) { const v = lo + (hi - lo) * k / ticks, y = Math.round(Y(v)) + 0.5; g.beginPath(); g.moveTo(PAD, y); g.lineTo(PAD + pw, y); g.stroke(); g.fillText(fmt(v), PAD + pw + 8, y); }
+    F(600, 12); g.fillStyle = C.ink; g.fillText(title, PAD + 6, p.y + 10);
+    return Y;
+  };
+  const range = (arr, pad) => {
+    let lo = Math.min(...arr), hi = Math.max(...arr);
+    if (!isFinite(lo)) { lo = 0; hi = 1; }
+    if (lo === hi) { lo -= Math.abs(lo) * 0.01 || 1; hi += Math.abs(hi) * 0.01 || 1; }
+    const d = (hi - lo) * pad; return [lo - d, hi + d];
+  };
+  g.fillStyle = 'rgba(48,176,199,.10)';
+  for (let i = a; i < b; i++) if (R[i].fuel) g.fillRect(X(i) - bw / 2, P[0].y, bw + 0.5, P[0].h);
+  // цена
+  const [pl, ph] = range(vis.flatMap(r => [r.l, r.h]), 0.08);
+  const Yp = frame(P[0], 'Цена', pl, ph, fmtP, 4), cw = Math.max(1, bw * 0.66);
+  for (let i = a; i < b; i++) {
+    const r = R[i], x = X(i);
+    g.strokeStyle = g.fillStyle = r.c >= r.o ? C.up : C.dn;
+    g.beginPath(); g.moveTo(Math.round(x) + 0.5, Yp(r.h)); g.lineTo(Math.round(x) + 0.5, Yp(r.l)); g.stroke();
+    const y1 = Yp(Math.max(r.o, r.c)), y2 = Yp(Math.min(r.o, r.c)); g.fillRect(x - cw / 2, y1, cw, Math.max(1, y2 - y1));
+  }
+  for (const s of sigs) {
+    if (s.i < a || s.i >= b || s.s === 'fuel') continue;
+    const r = R[s.i], x = X(s.i), up = s.s === 'squeeze' || s.s === 'newlong';
+    const y = up ? Yp(r.h) - 9 : Yp(r.l) + 9, m = Math.max(4, Math.min(6, bw));
+    g.fillStyle = SIG[s.s].c; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, m, 0, Math.PI * 2); g.fill(); g.stroke(); g.lineWidth = 1;
+  }
+  // ОИ с заливкой
+  const ois = vis.map(r => r.oi).filter(v => v != null), [ol, oh] = range(ois, 0.1);
+  const Yo = frame(P[1], 'Открытый интерес', ol, oh, fmtN);
+  const grd = g.createLinearGradient(0, P[1].y, 0, P[1].y + P[1].h); grd.addColorStop(0, 'rgba(0,113,227,.18)'); grd.addColorStop(1, 'rgba(0,113,227,0)');
+  g.fillStyle = grd; g.beginPath(); let st = -1, en = -1;
+  for (let i = a; i < b; i++) { if (R[i].oi == null) continue; if (st < 0) { g.moveTo(X(i), P[1].y + P[1].h); st = i; } g.lineTo(X(i), Yo(R[i].oi)); en = i; }
+  if (st >= 0) { g.lineTo(X(en), P[1].y + P[1].h); g.closePath(); g.fill(); }
+  line(g, a, b, i => R[i].oi, X, Yo, C.blue, 2);
+  // ликвидации
+  const lm = Math.max(1, ...vis.map(r => Math.max(r.lqS, r.lqL))) * 1.1;
+  const Yq = frame(P[2], 'Ликвидации: шорты ↑ лонги ↓', -lm, lm, v => fmtUsd(Math.abs(v)), 2);
+  for (let i = a; i < b; i++) {
+    const r = R[i], y0 = Yq(0), w = Math.max(1, cw);
+    if (r.lqS) { g.fillStyle = C.orange; const y = Yq(r.lqS); g.fillRect(X(i) - w / 2, y, w, Math.max(1, y0 - y)); }
+    if (r.lqL) { g.fillStyle = C.purple; const y = Yq(-r.lqL); g.fillRect(X(i) - w / 2, y0, w, Math.max(1, y - y0)); }
+  }
+  if (!D.hasLiq) { F(400, 12); g.fillStyle = C.mute; g.fillText('история ликвидаций копится с момента запуска сервера', PAD + 6, P[2].y + 30); }
+  // толпа и киты
+  const pv = vis.flatMap(r => [r.ls, r.wh]).filter(v => v != null).map(v => v * 100);
+  const [ql, qh] = range(pv.length ? pv.concat([50]) : [40, 60], 0.1);
+  const Yl = frame(P[3], 'В лонге, %: толпа и киты', ql, qh, v => v.toFixed(0) + '%', 2);
+  g.setLineDash([4, 4]); g.strokeStyle = 'rgba(20,20,40,.25)'; g.beginPath(); g.moveTo(PAD, Yl(50)); g.lineTo(PAD + pw, Yl(50)); g.stroke(); g.setLineDash([]);
+  line(g, a, b, i => R[i].ls == null ? null : R[i].ls * 100, X, Yl, C.gray);
+  line(g, a, b, i => R[i].wh == null ? null : R[i].wh * 100, X, Yl, C.blue, 2);
+  // RSI
+  const Yr = frame(P[4], 'RSI 14', 0, 100, v => v.toFixed(0), 2);
+  g.fillStyle = 'rgba(255,59,48,.07)'; g.fillRect(PAD, Yr(100), pw, Yr(70) - Yr(100));
+  g.fillStyle = 'rgba(52,199,89,.08)'; g.fillRect(PAD, Yr(30), pw, Yr(0) - Yr(30));
+  line(g, a, b, i => D.rsi[i], X, Yr, C.violet);
+  // фандинг
+  const fs = vis.map(r => r.f).filter(v => v != null).map(v => v * 100), fm = Math.max(0.01, ...fs.map(Math.abs)) * 1.15;
+  const Yf = frame(P[5], 'Фандинг', -fm, fm, v => v.toFixed(3) + '%', 2);
+  for (let i = a; i < b; i++) {
+    const f = R[i].f; if (f == null) continue;
+    const v = f * 100, y0 = Yf(0), y1 = Yf(v);
+    g.fillStyle = v >= 0 ? C.dn : C.teal; g.fillRect(X(i) - Math.max(1.5, cw / 2), Math.min(y0, y1), Math.max(3, cw), Math.max(1, Math.abs(y1 - y0)));
+  }
+  // время
+  const day = D.iv.k === 'D'; F(400, 11); g.fillStyle = C.mute; g.textAlign = 'center';
+  const step = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(pw / 110))));
+  for (let i = a + Math.floor(step / 2); i < b; i += step) g.fillText(tfmt(R[i].t, day), X(i), H - BOT / 2);
+  g.textAlign = 'start';
+  // закреплённый момент и курсор
+  if (pin >= a && pin < b) {
+    const x = Math.round(X(pin)) + 0.5;
+    g.strokeStyle = C.blue; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, 4); g.lineTo(x, H - BOT); g.stroke(); g.lineWidth = 1;
+    g.fillStyle = C.blue; g.beginPath(); g.arc(x, Yp(R[pin].c), 4.5, 0, Math.PI * 2); g.fill();
+  }
+  const tip = $('#tip');
+  if (hover >= a && hover < b && hover !== pin) {
+    const x = Math.round(X(hover)) + 0.5;
+    g.strokeStyle = 'rgba(20,20,40,.28)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, 4); g.lineTo(x, H - BOT); g.stroke(); g.setLineDash([]);
+    const r = R[hover], pr = R[hover - 1];
+    const dP = pr ? (r.c / pr.c - 1) * 100 : NaN, dOI = pr && pr.oi && r.oi ? (r.oi / pr.oi - 1) * 100 : NaN;
+    tip.innerHTML = `<b>${tfmt(r.t, day)}</b><div>Цена ${fmtP(r.c)} <span class="${cls(dP)}">${pct(dP)}</span></div><div>ОИ ${r.oi == null ? '—' : fmtN(r.oi)} <span class="${cls(dOI)}">${pct(dOI)}</span></div>
+      <div>Толпа ${r.ls == null ? '—' : (r.ls * 100).toFixed(0) + '%'} · Киты ${r.wh == null ? '—' : (r.wh * 100).toFixed(0) + '%'} · RSI ${has(D.rsi[hover]) ? D.rsi[hover].toFixed(0) : '—'}</div><div class="mute">Клик — все показатели в этот момент</div>`;
+    tip.style.display = 'block';
+    const tw = tip.offsetWidth; tip.style.left = Math.min(W - tw - 8, Math.max(8, x + 14)) + 'px'; tip.style.top = '16px';
+  } else tip.style.display = 'none';
+}
+function idxFromX(x) { const n = view.b - view.a; return view.a + Math.floor((x - PAD) / ((cv.clientWidth - AX - PAD) / n)); }
+function zoom(f, cx) {
+  if (!D) return;
+  const N = D.rows.length, n = view.b - view.a, nn = Math.max(20, Math.min(N, Math.round(n * f)));
+  const c = cx == null ? (view.a + view.b) / 2 : idxFromX(cx), ratio = n ? (c - view.a) / n : 0.5;
+  const a = Math.max(0, Math.min(N - nn, Math.round(c - ratio * nn)));
+  view = {a, b: a + nn}; draw();
+}
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.15 : 1 / 1.15, e.offsetX); }, {passive: false});
+let drag = null;
+cv.addEventListener('pointerdown', e => { if (!D) return; drag = {x: e.clientX, a: view.a, b: view.b, moved: false}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => {
+  if (!D) return;
+  if (drag) {
+    if (Math.abs(e.clientX - drag.x) > 4) drag.moved = true;
+    if (drag.moved) {
+      const n = drag.b - drag.a, bw = (cv.clientWidth - AX - PAD) / n;
+      const sh = Math.max(-drag.a, Math.min(D.rows.length - drag.b, Math.round((drag.x - e.clientX) / bw)));
+      view = {a: drag.a + sh, b: drag.b + sh};
+    }
+  }
+  const i = idxFromX(e.offsetX);
+  hover = e.offsetX > PAD && e.offsetX < cv.clientWidth - AX && i >= 0 && i < D.rows.length ? i : -1; draw();
+});
+cv.addEventListener('pointerup', e => {
+  if (drag && !drag.moved && D) {
+    const i = idxFromX(e.offsetX);
+    if (i >= 0 && i < D.rows.length && e.offsetX < cv.clientWidth - AX) { pin = pin === i ? -1 : i; renderTiles(); draw(); }
+  }
+  drag = null;
+});
+cv.addEventListener('pointerleave', () => { if (!drag) { hover = -1; draw(); } });
+$('#all').addEventListener('click', () => { if (D) { view = {a: 0, b: D.rows.length}; draw(); } });
+$('#zin').addEventListener('click', () => zoom(1 / 1.4));
+$('#zout').addEventListener('click', () => zoom(1.4));
+for (const id of ['#tP', '#tOI', '#tW', '#tR', '#tG']) $(id).addEventListener('change', () => { if (D) { detect(); renderSigs(); draw(); } });
+$('#f').addEventListener('submit', e => { e.preventDefault(); load(); });
+$('#bars').addEventListener('change', load);
+const ro = new ResizeObserver(() => draw());
+ro.observe(cv);
+
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem('pump-demo2') || 'null'); } catch (e) {}
+$('#sym').value = saved && saved.sym ? saved.sym : (MOCK ? 'DEMOAUSDT' : 'AVAAIUSDT');
+if (saved && IV[saved.iv]) { ivKey = saved.iv; for (const x of document.querySelectorAll('#iv button')) x.setAttribute('aria-pressed', x.dataset.v === ivKey); }
+if (saved && saved.bars) $('#bars').value = String(saved.bars);
+loadScr();
+setInterval(loadScr, 60000);
+if (location.hash === '#chart') { tab('ch'); load(); } else tab('scr');
+}
+</script>
+</body>
+</html>
